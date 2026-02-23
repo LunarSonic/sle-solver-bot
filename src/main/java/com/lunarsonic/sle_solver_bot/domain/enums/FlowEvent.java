@@ -1,0 +1,18 @@
+package com.lunarsonic.sle_solver_bot.domain.enums;
+
+public enum FlowEvent {
+    CHOOSE_SIMPLE_ITERATION,
+    CHOOSE_GAUSSIAN,
+    CHOOSE_KEYBOARD_INPUT,
+    CHOOSE_FILE_INPUT,
+    ENTER_SETTINGS,
+    CHANGE_PRECISION_2,
+    CHANGE_PRECISION_4,
+    MAIN_MENU,
+    MATRIX_ENTERED,
+    RESET_MATRIX,
+    GENERATE_RANDOM_MATRIX,
+    EPSILON_ENTERED,
+    SOLVE_SUCCESS,
+    SOLVE_ERROR
+}
