@@ -1,12 +1,14 @@
 package com.lunarsonic.sle_solver_bot.app.handler;
 
+import com.lunarsonic.sle_solver_bot.app.dto.SolveResult;
+import com.lunarsonic.sle_solver_bot.app.exceptions.SolverException;
 import com.lunarsonic.sle_solver_bot.app.service.*;
 import com.lunarsonic.sle_solver_bot.app.session.UserSession;
-import com.lunarsonic.sle_solver_bot.domain.enums.SolveMode;
 import com.lunarsonic.sle_solver_bot.domain.model.UserContext;
 import com.lunarsonic.sle_solver_bot.domain.enums.FlowEvent;
 import com.lunarsonic.sle_solver_bot.domain.enums.MatrixInputMode;
 import com.lunarsonic.sle_solver_bot.domain.enums.UserState;
+import com.lunarsonic.sle_solver_bot.telegram.service.SolveResultSender;
 import com.lunarsonic.sle_solver_bot.telegram.service.TelegramFileService;
 import com.lunarsonic.sle_solver_bot.telegram.service.TelegramMessageService;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,7 @@ public class InputHandler {
     private final TelegramFileService fileService;
     private final FlowService flowService;
     private final SolverService solverService;
+    private final SolveResultSender solveResultSender;
 
     public void handleText(AbsSender sender, Update update) {
         Long chatId = update.getMessage().getChatId();
@@ -82,6 +85,7 @@ public class InputHandler {
         try {
             epsilonInputService.processEpsilon(chatId, update.getMessage().getText());
             flowService.handle(chatId, FlowEvent.EPSILON_ENTERED);
+            solveAndSendResult(sender, chatId);
             renderByState(sender, chatId);
         } catch (Exception e) {
             messageService.send(sender, chatId, "Ошибка: " + e.getMessage() + ". Попробуйте ещё раз (например, 0.01)");
@@ -94,24 +98,30 @@ public class InputHandler {
             messageService.send(sender, chatId, "Матрица успешно загружена");
             flowService.handle(chatId, FlowEvent.MATRIX_ENTERED);
             renderByState(sender, chatId);
-
         } catch (Exception e) {
             messageService.send(sender, chatId, "Ошибка: " + e.getMessage() + ". Попробуйте ещё раз");
             ctx.setState(UserState.WAITING_FOR_MATRIX);
         }
     }
+
+    private void solveAndSendResult(AbsSender sender, Long chatId) {
+        try {
+            SolveResult result = solverService.solve(chatId);
+            solveResultSender.send(sender, chatId, result);
+            renderByState(sender, chatId);
+        } catch (SolverException e) {
+            flowService.handle(chatId, FlowEvent.SOLVE_ERROR);
+            messageService.send(sender, chatId, "Ошибка при решении: " + e.getMessage());
+            renderByState(sender, chatId);
+        }
+    }
+
     private void renderByState(AbsSender sender, Long chatId) {
         UserState state = session.get(chatId).getState();
-        UserContext ctx = session.get(chatId);
         switch (state) {
             case WAITING_FOR_MATRIX -> navigationService.sendMatrixTextHint(sender, chatId);
             case WAITING_FOR_EPSILON -> navigationService.sendEpsilon(sender, chatId);
-            case MATRIX_IS_READY -> {
-                if (ctx.getSolveMode() == SolveMode.SOLVE_SIMPLE_ITERATION) {
-                    solverService.solve(sender, chatId);
-                }
-                navigationService.sendSolveMenu(sender, chatId);
-            }
+            case MATRIX_IS_READY -> navigationService.sendSolveMenu(sender, chatId);
             case NOT_BEING_USED -> navigationService.sendMainMenu(sender, chatId);
         }
     }
