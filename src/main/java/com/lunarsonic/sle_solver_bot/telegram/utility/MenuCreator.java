@@ -30,8 +30,8 @@ public class MenuCreator {
 
     public InlineKeyboardMarkup createSettingsMenu() {
         return InlineKeyboardMarkup.builder()
-                .keyboardRow(List.of(button("2 знака", "precision_2")))
                 .keyboardRow(List.of(button("4 знака", "precision_4")))
+                .keyboardRow(List.of(button("6 знаков", "precision_6")))
                 .keyboardRow(List.of(button("Главное меню 🏠", "menu")))
                 .build();
     }

@@ -16,7 +16,7 @@ public enum CommandType {
     CANCEL("cancel"),
     RESET_MATRIX("reset_matrix"),
     SETTINGS("settings"),
-    PRECISION_2("precision_2"),
+    PRECISION_6("precision_6"),
     PRECISION_4("precision_4"),
 
     START("/start", "start"),

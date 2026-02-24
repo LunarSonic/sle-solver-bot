@@ -19,8 +19,8 @@ public class FlowService {
     public void handle(Long chatId, FlowEvent event) {
         UserContext ctx = session.get(chatId);
         switch (event) {
-            case CHANGE_PRECISION_2 -> {
-                ctx.setPrecision(2);
+            case CHANGE_PRECISION_6 -> {
+                ctx.setPrecision(6);
                 ctx.setState(ctx.getMatrix() != null ? UserState.MATRIX_IS_READY : UserState.NOT_BEING_USED);
             }
             case CHANGE_PRECISION_4 -> {
@@ -75,5 +75,10 @@ public class FlowService {
                 }
             }
         }
+    }
+
+    public boolean isReadyForSimpleIteration(Long chatId) {
+        UserContext ctx = session.get(chatId);
+        return ctx.getEpsilon() != null && ctx.getMatrix() != null;
     }
 }
