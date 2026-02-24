@@ -37,8 +37,20 @@ public class GaussianEliminationMethod extends Solver {
     private int forwardElimination(double[][] a, double[] b, int n) {
         int swapCount = 0;
         for (int i = 0; i < n; i++) {
-            if (Math.abs(a[i][i]) < epsilon) {
-                swapRows(a, b, i, n);
+            int pivotRow = i;
+            while (pivotRow < n && Math.abs(a[pivotRow][i]) <= epsilon) {
+                pivotRow++;
+            }
+            if (pivotRow == n) {
+                throw new SolverException("матрица вырожденная => Невозможно исключить переменную в столбце");
+            }
+            if (pivotRow != i) {
+                double[] tempRow = a[i];
+                a[i] = a[pivotRow];
+                a[pivotRow] = tempRow;
+                double tempB = b[i];
+                b[i] = b[pivotRow];
+                b[pivotRow] = tempB;
                 swapCount++;
             }
             for (int k = i+1; k < n; k++) {
@@ -51,26 +63,6 @@ public class GaussianEliminationMethod extends Solver {
             }
         }
         return swapCount;
-    }
-
-    private void swapRows(double[][] a, double[] b, int currentStep, int n) {
-        int foundRow = -1;
-        for (int i = currentStep+1; i < n; i++) {
-            if (Math.abs(a[i][currentStep]) >= epsilon) {
-                foundRow = i;
-                break;
-            }
-        }
-        if (foundRow == -1) {
-            throw new SolverException("матрица вырожденная => Невозможно исключить переменную в столбце");
-        }
-        double[] tempA = a[currentStep];
-        a[currentStep] = a[foundRow];
-        a[foundRow] = tempA;
-
-        double tempB = b[currentStep];
-        b[currentStep] = b[foundRow];
-        b[foundRow] = tempB;
     }
 
     private double calculateDeterminant(double[][] a, int swapCount) {
